@@ -15,7 +15,8 @@ return {
   opts = {
     notify_on_error = false,
     format_on_save = function(bufnr)
-      local disable_filetypes = { c = true, cpp = true, sql = true }
+      local disable_filetypes = { c = true, cpp = true }
+      local is_sql = vim.bo[bufnr].filetype == 'sql'
       local lsp_format_opt
       if disable_filetypes[vim.bo[bufnr].filetype] then
         lsp_format_opt = 'never'
@@ -23,7 +24,7 @@ return {
         lsp_format_opt = 'fallback'
       end
       return {
-        timeout_ms = 2000,
+        timeout_ms = is_sql and 10000 or 2000,
         lsp_format = lsp_format_opt,
       }
     end,
@@ -33,6 +34,14 @@ return {
       kotlin = { 'ktlint' },
       rust = { 'rustfmt' },
       go = { 'goimports', 'gofumpt' },
+      sql = { 'sqlfluff' },
+      terraform = { 'terraform_fmt' },
+      ['terraform-vars'] = { 'terraform_fmt' },
+    },
+    formatters = {
+      ruff_format = {
+        prepend_args = { '--config', 'format.quote-style = "double"' },
+      },
     },
   },
 }

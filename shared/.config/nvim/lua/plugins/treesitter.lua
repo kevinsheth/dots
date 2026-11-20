@@ -3,35 +3,40 @@ return {
   lazy = false,
   build = ':TSUpdate',
   config = function()
-    local ok, ts = pcall(require, 'nvim-treesitter.configs')
-    if not ok then
-      ts = require('nvim-treesitter')
-    end
+    local languages = {
+      'bash',
+      'c',
+      'diff',
+      'go',
+      'gomod',
+      'gosum',
+      'gowork',
+      'hcl',
+      'html',
+      'json',
+      'kotlin',
+      'lua',
+      'luadoc',
+      'markdown',
+      'markdown_inline',
+      'python',
+      'query',
+      'rust',
+      'sql',
+      'terraform',
+      'toml',
+      'vim',
+      'vimdoc',
+    }
 
-    ts.setup({
-      ensure_installed = {
-        'bash',
-        'c',
-        'diff',
-        'go',
-        'gomod',
-        'gosum',
-        'gowork',
-        'html',
-        'kotlin',
-        'lua',
-        'luadoc',
-        'json',
-        'markdown',
-        'markdown_inline',
-        'query',
-        'vim',
-        'vimdoc',
-        'rust',
-        'toml',
-      },
-      highlight = { enable = true },
-      indent = { enable = true },
+    require('nvim-treesitter').install(languages)
+    vim.api.nvim_create_autocmd('FileType', {
+      pattern = languages,
+      callback = function()
+        if pcall(vim.treesitter.start) then
+          vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+        end
+      end,
     })
   end,
 }

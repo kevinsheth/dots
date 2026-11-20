@@ -38,7 +38,7 @@ return {
           map('gD', vim.lsp.buf.declaration, '[G]oto [D]eclaration')
 
           local client = vim.lsp.get_client_by_id(event.data.client_id)
-          if client and client:supports_method(vim.lsp.protocol.Methods.textDocument_documentHighlight) then
+          if client and client:supports_method(vim.lsp.protocol.Methods.textDocument_documentHighlight, event.buf) then
             local highlight_augroup = vim.api.nvim_create_augroup('lsp-highlight', { clear = false })
             vim.api.nvim_create_autocmd({ 'CursorHold', 'CursorHoldI' }, {
               buffer = event.buf,
@@ -59,7 +59,7 @@ return {
             })
           end
 
-          if client and client:supports_method(vim.lsp.protocol.Methods.textDocument_inlayHint) then
+          if client and client:supports_method(vim.lsp.protocol.Methods.textDocument_inlayHint, event.buf) then
             map('<leader>th', function()
               vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled { bufnr = event.buf })
             end, '[T]oggle Inlay [H]ints')
@@ -106,22 +106,11 @@ return {
         complete = lsp_complete 'restart',
       })
 
-      local util = require 'lspconfig.util'
-      -- JetBrains Kotlin LSP (kotlin-lsp); not in Mason — install via brew or standalone zip.
-      -- See https://github.com/Kotlin/kotlin-lsp#install-kotlin-lsp-cli
-      if not require('lspconfig.configs').kotlin_lsp then
-        require('lspconfig.configs').kotlin_lsp = {
-          default_config = {
-            cmd = { 'kotlin-lsp', '--stdio' },
-            filetypes = { 'kotlin' },
-            root_dir = util.root_pattern('settings.gradle.kts', 'settings.gradle', 'build.gradle.kts', 'build.gradle'),
-          },
-          docs = { description = 'JetBrains Kotlin LSP (official)' },
-        }
-      end
       local servers = {
         kotlin_lsp = {
-          root_dir = util.root_pattern('settings.gradle.kts', 'settings.gradle', 'build.gradle.kts', 'build.gradle'),
+          cmd = { 'kotlin-lsp', '--stdio' },
+          filetypes = { 'kotlin' },
+          root_markers = { 'settings.gradle.kts', 'settings.gradle', 'build.gradle.kts', 'build.gradle' },
         },
         lua_ls = {
           settings = {
@@ -131,7 +120,7 @@ return {
           },
         },
         gopls = {
-          root_dir = util.root_pattern('go.work', 'go.mod', '.git'),
+          root_markers = { 'go.work', 'go.mod', '.git' },
           settings = {
             gopls = {
               gofumpt = true,
@@ -158,26 +147,24 @@ return {
           },
         },
         golangci_lint_ls = {
-          root_dir = util.root_pattern('go.work', 'go.mod', '.git'),
+          root_markers = { 'go.work', 'go.mod', '.git' },
         },
-        ruff = {},
+        ruff = {
+          on_attach = function(client)
+            client.server_capabilities.hoverProvider = false
+          end,
+        },
         ty = {},
+        terraformls = {},
       }
 
       require('mason').setup()
 
-      -- Mason has fwcd's kotlin-language-server, not JetBrains kotlin-lsp — exclude from install.
-      local lsp_servers = vim.tbl_filter(function(name)
+      -- JetBrains kotlin-lsp is installed outside Mason.
+      local ensure_installed_servers = vim.tbl_filter(function(name)
         return name ~= 'kotlin_lsp'
-      end, vim.tbl_keys(servers or {}))
-      for _, server_name in ipairs(lsp_servers) do
-        local server = servers[server_name] or {}
-        server.capabilities = vim.tbl_deep_extend('force', {}, capabilities, server.capabilities or {})
-        vim.lsp.config(server_name, server)
-      end
-
-      local ensure_installed = vim.deepcopy(lsp_servers)
-      vim.list_extend(ensure_installed, {
+      end, vim.tbl_keys(servers))
+      local ensure_installed_tools = vim.list_extend(vim.deepcopy(ensure_installed_servers), {
         'stylua',
         'gopls',
         'golangci-lint',
@@ -185,28 +172,27 @@ return {
         'goimports',
         'gofumpt',
         'delve',
-        'ruff',
-        'ty',
+        'debugpy',
       })
-      require('mason-tool-installer').setup { ensure_installed = ensure_installed }
+      require('mason-tool-installer').setup { ensure_installed = ensure_installed_tools }
+
+      for name, config in pairs(servers) do
+        config.capabilities = vim.tbl_deep_extend('force', {}, capabilities, config.capabilities or {})
+        vim.lsp.config(name, config)
+      end
 
       require('mason-lspconfig').setup {
-        ensure_installed = lsp_servers,
+        ensure_installed = ensure_installed_servers,
       }
-      -- JetBrains kotlin-lsp is not in Mason; set up explicitly so it attaches to Kotlin buffers.
-      -- Requires `kotlin-lsp` on PATH (brew install kotlin-lsp, or standalone zip from GitHub).
-      do
-        local kotlin = servers.kotlin_lsp
-        if kotlin and vim.fn.executable('kotlin-lsp') == 1 then
-          kotlin.capabilities = vim.tbl_deep_extend('force', {}, capabilities, kotlin.capabilities or {})
-          require('lspconfig').kotlin_lsp.setup(kotlin)
-        elseif kotlin then
-          vim.notify(
-            "JetBrains kotlin-lsp not found (not on PATH). Install: brew tap JetBrains/utils && brew install kotlin-lsp",
-            vim.log.levels.WARN,
-            { title = 'LSP' }
-          )
-        end
+
+      if vim.fn.executable('kotlin-lsp') == 1 then
+        vim.lsp.enable 'kotlin_lsp'
+      else
+        vim.notify(
+          "JetBrains kotlin-lsp not found (not on PATH). Install: brew tap JetBrains/utils && brew install kotlin-lsp",
+          vim.log.levels.WARN,
+          { title = 'LSP' }
+        )
       end
     end,
   },
