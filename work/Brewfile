@@ -1,33 +1,87 @@
-tap "anomalyco/tap"
-tap "JetBrains/utils"
-
-brew "git"
-brew "stow"
-brew "gh"
-brew "neovim"
-brew "fish"
-brew "starship"
+tap "hashicorp/tap"
+tap "jetbrains/utils", trusted: true
+# Improved shell history for zsh, bash, fish and nushell
 brew "atuin"
-brew "ripgrep"
+# Incredibly fast JavaScript runtime, bundler, test runner, and package manager
+brew "bun"
+# Modern, maintained replacement for ls
 brew "eza"
-brew "opencode"
-brew "mas"
-brew "azure-cli"
-brew "kubectl"
+# GitHub command-line tool
+brew "gh"
+# Distributed revision control system
+brew "git"
+# Open source programming language to build simple/reliable/efficient software
 brew "go"
-brew "node"
-brew "openjdk@17"
-brew "protobuf"
-brew "kotlin-lsp"
-brew "rtk"
-brew "rustup-init"
-brew "postgresql"
+# Fast linters runner for Go
+brew "golangci-lint"
+# Like cURL, but for gRPC
 brew "grpcurl"
-brew "sqlc"
+# Kubernetes package manager
+brew "helm"
+# Kubernetes CLI To Manage Your Clusters In Style!
+brew "k9s"
+# Tool that can switch between kubectl contexts easily and create aliases
 brew "kubectx"
-
-# casks
-
+# Kubernetes command-line interface
+brew "kubernetes-cli"
+# Mac App Store command-line interface
+brew "mas"
+# Open source relational database management system
+brew "mysql-client"
+# Incremental parsing library
+brew "tree-sitter"
+# Ambitious Vim-fork focused on extensibility and agility
+brew "neovim"
+# Open-source, cross-platform JavaScript runtime environment
+brew "node"
+# Development kit for the Java programming language
+brew "openjdk@17"
+# Object-relational database system
+brew "postgresql@18"
+# Protocol buffers (Google's data interchange format)
+brew "protobuf"
+# Search tool like grep and The Silver Searcher
+brew "ripgrep"
+# CLI proxy to minimize LLM token consumption
+brew "rtk"
+# Generate type safe Go from SQL
+brew "sqlc"
+# SQL linter and auto-formatter for Humans
+brew "sqlfluff"
+# Recursive piecewise hashing tool
+brew "ssdeep"
+# Cross-shell prompt for astronauts
+brew "starship"
+# Organize software neatly under a single directory tree (e.g. /usr/local)
+brew "stow"
+# Parser generator tool
+brew "tree-sitter-cli"
+# Distributed SQL query engine for big data
+brew "trino"
+# Extremely fast Python package installer and resolver, written in Rust
+brew "uv"
+# Terraform
+brew "hashicorp/tap/terraform", trusted: true
+# Official Language Server Protocol for the Kotlin language
+brew "jetbrains/utils/kotlin-lsp"
+# Command-line interface for 1Password
+cask "1password-cli"
+# Microsoft Azure CLI 2.0
+cask "azure-cli"
+# Control USB Cameras from an app
+cask "cameracontroller"
+# Brings the power of Copilot coding agent directly to your terminal
+cask "copilot-cli"
+# Terminal emulator that uses platform-native UI and GPU acceleration
 cask "ghostty"
-cask "raycast"
+# Knowledge base that works on top of a local folder of plain text Markdown files
+cask "obsidian"
+# Replacement for Docker Desktop
 cask "orbstack"
+# Control your tools with a few keystrokes
+cask "raycast"
+uv "basedpyright"
+uv "prek"
+uv "pylint"
+uv "ruff"
+uv "vulture"
