@@ -38,7 +38,7 @@ return {
           map('gD', vim.lsp.buf.declaration, '[G]oto [D]eclaration')
 
           local client = vim.lsp.get_client_by_id(event.data.client_id)
-          if client and client.supports_method(vim.lsp.protocol.Methods.textDocument_documentHighlight) then
+          if client and client:supports_method(vim.lsp.protocol.Methods.textDocument_documentHighlight) then
             local highlight_augroup = vim.api.nvim_create_augroup('lsp-highlight', { clear = false })
             vim.api.nvim_create_autocmd({ 'CursorHold', 'CursorHoldI' }, {
               buffer = event.buf,
@@ -59,7 +59,7 @@ return {
             })
           end
 
-          if client and client.supports_method(vim.lsp.protocol.Methods.textDocument_inlayHint) then
+          if client and client:supports_method(vim.lsp.protocol.Methods.textDocument_inlayHint) then
             map('<leader>th', function()
               vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled { bufnr = event.buf })
             end, '[T]oggle Inlay [H]ints')
@@ -69,6 +69,42 @@ return {
 
       local capabilities = vim.lsp.protocol.make_client_capabilities()
       capabilities = vim.tbl_deep_extend('force', capabilities, require('cmp_nvim_lsp').default_capabilities())
+
+      local function create_lsp_command(name, command, opts)
+        if vim.fn.exists(':' .. name) == 0 then
+          vim.api.nvim_create_user_command(name, command, opts)
+        end
+      end
+
+      local function lsp_command(subcommand)
+        return function(opts)
+          vim.cmd(('lsp %s %s'):format(subcommand, opts.args))
+        end
+      end
+
+      local function lsp_complete(subcommand)
+        return function(arg)
+          return vim.fn.getcompletion(('lsp %s %s'):format(subcommand, arg), 'cmdline')
+        end
+      end
+
+      create_lsp_command('LspInfo', 'checkhealth vim.lsp', { desc = 'Show LSP status' })
+      create_lsp_command('LspList', 'checkhealth vim.lsp', { desc = 'Show LSP status' })
+      create_lsp_command('LspStart', lsp_command 'enable', {
+        desc = 'Enable and launch a language server',
+        nargs = '*',
+        complete = lsp_complete 'enable',
+      })
+      create_lsp_command('LspStop', lsp_command 'stop', {
+        desc = 'Stop a language server',
+        nargs = '*',
+        complete = lsp_complete 'stop',
+      })
+      create_lsp_command('LspRestart', lsp_command 'restart', {
+        desc = 'Restart a language server',
+        nargs = '*',
+        complete = lsp_complete 'restart',
+      })
 
       local util = require 'lspconfig.util'
       -- JetBrains Kotlin LSP (kotlin-lsp); not in Mason — install via brew or standalone zip.
@@ -124,14 +160,23 @@ return {
         golangci_lint_ls = {
           root_dir = util.root_pattern('go.work', 'go.mod', '.git'),
         },
+        ruff = {},
+        ty = {},
       }
 
       require('mason').setup()
 
       -- Mason has fwcd's kotlin-language-server, not JetBrains kotlin-lsp — exclude from install.
-      local ensure_installed = vim.tbl_filter(function(name)
+      local lsp_servers = vim.tbl_filter(function(name)
         return name ~= 'kotlin_lsp'
       end, vim.tbl_keys(servers or {}))
+      for _, server_name in ipairs(lsp_servers) do
+        local server = servers[server_name] or {}
+        server.capabilities = vim.tbl_deep_extend('force', {}, capabilities, server.capabilities or {})
+        vim.lsp.config(server_name, server)
+      end
+
+      local ensure_installed = vim.deepcopy(lsp_servers)
       vim.list_extend(ensure_installed, {
         'stylua',
         'gopls',
@@ -140,21 +185,13 @@ return {
         'goimports',
         'gofumpt',
         'delve',
+        'ruff',
+        'ty',
       })
       require('mason-tool-installer').setup { ensure_installed = ensure_installed }
 
       require('mason-lspconfig').setup {
-        handlers = {
-          function(server_name)
-            -- Use JetBrains kotlin-lsp only; skip fwcd's kotlin_language_server if Mason has it.
-            if server_name == 'kotlin_language_server' then
-              return
-            end
-            local server = servers[server_name] or {}
-            server.capabilities = vim.tbl_deep_extend('force', {}, capabilities, server.capabilities or {})
-            require('lspconfig')[server_name].setup(server)
-          end,
-        },
+        ensure_installed = lsp_servers,
       }
       -- JetBrains kotlin-lsp is not in Mason; set up explicitly so it attaches to Kotlin buffers.
       -- Requires `kotlin-lsp` on PATH (brew install kotlin-lsp, or standalone zip from GitHub).

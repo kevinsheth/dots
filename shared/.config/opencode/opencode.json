@@ -5,6 +5,14 @@
       "disabled": true
     }
   },
+  "mcp": {
+    "cloudflare": {
+      "type": "remote",
+      "url": "https://mcp.cloudflare.com/mcp",
+      "enabled": true,
+      "oauth": {}
+    }
+  },
   "permission": {
     "bash": {
       "rm *": "ask",
