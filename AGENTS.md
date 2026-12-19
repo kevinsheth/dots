@@ -35,7 +35,7 @@ Personal dotfiles managed with [GNU Stow](https://www.gnu.org/software/stow/). C
 │   ├── Brewfile               - Everything installed with Homebrew/mas
 │   ├── .zshrc, .zprofile, .gitconfig
 │   ├── bin/mac-defaults       - Applies the desktop setup (see below)
-│   └── .config/               - atuin, gh, ghostty and opencode themes, wallpapers
+│   └── .config/               - atuin, gh, opencode theme, wallpapers
 └── personal-omarchy/          - Personal Omarchy configuration
 ```
 
