@@ -1,5 +1,4 @@
 tap "hashicorp/tap"
-tap "jetbrains/utils", trusted: true
 # Improved shell history for zsh, bash, fish and nushell
 brew "atuin"
 # Incredibly fast JavaScript runtime, bundler, test runner, and package manager
@@ -76,8 +75,6 @@ brew "trino"
 brew "uv"
 # Terraform
 brew "hashicorp/tap/terraform", trusted: true
-# Official Language Server Protocol for the Kotlin language
-brew "jetbrains/utils/kotlin-lsp"
 # Command-line interface for 1Password
 cask "1password-cli"
 # Microsoft Azure CLI 2.0
