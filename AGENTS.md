@@ -33,17 +33,18 @@ Personal dotfiles managed with [GNU Stow](https://www.gnu.org/software/stow/). C
 ├── work/                      - Work macOS Homebrew manifest
 ├── personal-mac/              - Personal macOS configuration
 │   ├── Brewfile               - Everything installed with Homebrew/mas
-│   ├── .zshrc, .zprofile
+│   ├── .zshrc, .zprofile, .gitconfig
 │   ├── bin/mac-defaults       - Applies the desktop setup (see below)
-│   └── .config/               - atuin, gh, ghostty themes, wallpapers
+│   └── .config/               - atuin, gh, ghostty and opencode themes, wallpapers
 └── personal-omarchy/          - Personal Omarchy configuration
 ```
 
 ## Personal Mac Desktop
 
 `personal-mac/bin/mac-defaults` (stowed to `~/bin`) is the single source of truth for
-the desktop: the Dock, Finder, menu bar, screenshots, Raycast on Command-Space and
-login items. Edit the lists at the top and rerun it; it is safe to run repeatedly.
+the desktop: the wallpaper, Dock, Finder, menu bar, screenshots, Raycast on
+Command-Space and login items. Edit the lists at the top and rerun it; it is safe to
+run repeatedly.
 
 - Spaceman is the window manager (Option-N switches workspaces, Option-Shift-N moves
   a window). There is one native macOS Space; don't add more.

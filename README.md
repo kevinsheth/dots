@@ -46,7 +46,7 @@ stow -t ~ shared
 ### Personal machine (macOS)
 
 Install apps/tools, stow shared + personal configs, then apply the desktop setup
-(Dock, Finder, menu bar, Raycast, login items):
+(wallpaper, Dock, Finder, menu bar, Raycast, login items):
 
 ```bash
 cd ~/dots

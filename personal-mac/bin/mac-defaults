@@ -1,6 +1,6 @@
 #!/bin/bash
-# Applies this Mac's desktop setup: Dock, Finder, menu bar, screenshots, Raycast
-# and login items. Safe to rerun; everything it sets is listed here.
+# Applies this Mac's desktop setup: wallpaper, Dock, Finder, menu bar, screenshots,
+# Raycast and login items. Safe to rerun; everything it sets is listed here.
 set -euo pipefail
 
 DOCK=(
@@ -100,6 +100,7 @@ screenshots
 menu_bar
 raycast
 login_items
+"$HOME/.config/wallpapers/set-wallpaper.sh"
 
 killall Dock Finder SystemUIServer ControlCenter 2>/dev/null || true
 /System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u
