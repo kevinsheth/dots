@@ -32,8 +32,26 @@ Personal dotfiles managed with [GNU Stow](https://www.gnu.org/software/stow/). C
 │               └── ftplugin/      - Filetype-specific settings
 ├── work/                      - Work macOS Homebrew manifest
 ├── personal-mac/              - Personal macOS configuration
+│   ├── Brewfile               - Everything installed with Homebrew/mas
+│   ├── .zshrc, .zprofile
+│   ├── bin/mac-defaults       - Applies the desktop setup (see below)
+│   └── .config/               - atuin, gh, ghostty themes, wallpapers
 └── personal-omarchy/          - Personal Omarchy configuration
 ```
+
+## Personal Mac Desktop
+
+`personal-mac/bin/mac-defaults` (stowed to `~/bin`) is the single source of truth for
+the desktop: Spaceman workspace rules, the Dock, Finder, menu bar, screenshots,
+Raycast on Command-Space and login items. Edit the tables at the top and rerun it; it
+is safe to run repeatedly.
+
+- Spaceman is the window manager: workspaces 1-5 on Option-1..5 (Option-Shift-N
+  moves a window). There is one native macOS Space; don't add more.
+- Spaceman rewrites its `config.toml` atomically, so it isn't stowed. The script
+  applies rules through the `spaceman` CLI instead.
+- This repo is public. Keep personal data (paths to documents, hosts, addresses)
+  out of it.
 
 ## Neovim Configuration
 
@@ -87,4 +105,5 @@ stow -t ~ shared
 ```bash
 cd ~/dots
 stow -t ~ --ignore='^Brewfile$' shared personal-mac
+mac-defaults
 ```
