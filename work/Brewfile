@@ -4,6 +4,8 @@ tap "jetbrains/utils", trusted: true
 brew "atuin"
 # Incredibly fast JavaScript runtime, bundler, test runner, and package manager
 brew "bun"
+# Cross-platform make
+brew "cmake"
 # Modern, maintained replacement for ls
 brew "eza"
 # GitHub command-line tool
@@ -36,6 +38,12 @@ brew "neovim"
 brew "node"
 # Development kit for the Java programming language
 brew "openjdk@17"
+# Development kit for the Java programming language
+brew "openjdk@21"
+# Development kit for the Java programming language
+brew "openjdk@25"
+# Package compiler and linker metadata toolkit
+brew "pkgconf"
 # Object-relational database system
 brew "postgresql@18"
 # Protocol buffers (Google's data interchange format)
@@ -44,6 +52,12 @@ brew "protobuf"
 brew "ripgrep"
 # CLI proxy to minimize LLM token consumption
 brew "rtk"
+# Powerful, clean, object-oriented scripting language
+brew "ruby@3.4", link: true
+# Build tool for Scala projects
+brew "sbt"
+# Static analysis and lint tool, for (ba)sh scripts
+brew "shellcheck"
 # Generate type safe Go from SQL
 brew "sqlc"
 # SQL linter and auto-formatter for Humans
