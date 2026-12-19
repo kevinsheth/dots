@@ -46,7 +46,7 @@ stow -t ~ shared
 ### Personal machine (macOS)
 
 Install apps/tools, stow shared + personal configs, then apply the desktop setup
-(Spaceman workspaces, Dock, Finder, menu bar, Raycast, login items):
+(Dock, Finder, menu bar, Raycast, login items):
 
 ```bash
 cd ~/dots
@@ -55,7 +55,7 @@ stow -t ~ --ignore='^Brewfile$' shared personal-mac
 mac-defaults
 ```
 
-Spaceman isn't on Homebrew; install it from its own download before running `mac-defaults`.
+Spaceman (the window manager) isn't on Homebrew; install it from its own download.
 
 ### Personal machine (Omarchy)
 

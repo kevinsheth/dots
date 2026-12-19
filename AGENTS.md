@@ -42,14 +42,13 @@ Personal dotfiles managed with [GNU Stow](https://www.gnu.org/software/stow/). C
 ## Personal Mac Desktop
 
 `personal-mac/bin/mac-defaults` (stowed to `~/bin`) is the single source of truth for
-the desktop: Spaceman workspace rules, the Dock, Finder, menu bar, screenshots,
-Raycast on Command-Space and login items. Edit the tables at the top and rerun it; it
-is safe to run repeatedly.
+the desktop: the Dock, Finder, menu bar, screenshots, Raycast on Command-Space and
+login items. Edit the lists at the top and rerun it; it is safe to run repeatedly.
 
-- Spaceman is the window manager: workspaces 1-5 on Option-1..5 (Option-Shift-N
-  moves a window). There is one native macOS Space; don't add more.
-- Spaceman rewrites its `config.toml` atomically, so it isn't stowed. The script
-  applies rules through the `spaceman` CLI instead.
+- Spaceman is the window manager (Option-N switches workspaces, Option-Shift-N moves
+  a window). There is one native macOS Space; don't add more.
+- Spaceman keeps its settings in `~/Library/Application Support/Spaceman` and rewrites
+  `config.toml` atomically, so it isn't stowed.
 - This repo is public. Keep personal data (paths to documents, hosts, addresses)
   out of it.
 

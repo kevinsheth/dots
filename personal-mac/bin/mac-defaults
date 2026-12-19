@@ -1,56 +1,22 @@
 #!/bin/bash
-# Applies this Mac's desktop setup: Spaceman workspaces, Dock, Finder, menu bar,
-# screenshots, Raycast and login items. Safe to rerun; everything it sets is listed here.
+# Applies this Mac's desktop setup: Dock, Finder, menu bar, screenshots, Raycast
+# and login items. Safe to rerun; everything it sets is listed here.
 set -euo pipefail
 
-SPACEMAN=/Applications/Spaceman.app/Contents/MacOS/spaceman
-
-# Spaceman workspace | name | app opened when you switch to it and it has no windows | apps routed there
-WORKSPACES=(
-    "1|Agents||com.mitchellh.ghostty ai.opencode.desktop dev.herdr.app com.anysphere.sand com.copilot.production com.apple.dt.Xcode"
-    "2|Web|com.brave.Browser|com.brave.Browser com.apple.Safari"
-    "3|Notes|md.obsidian|md.obsidian com.logos.desktop.logos org.zotero.zotero net.ankiweb.launcher com.electron.legentibus com.hindsightlabs.paprika.mac.v3"
-    "4|Chat|com.apple.MobileSMS|com.apple.MobileSMS com.hnc.Discord us.zoom.xos"
-    "5|Media||com.apple.Music com.valvesoftware.steam com.apple.garageband10 com.line6.hxedit"
-)
-
-# Dock apps in workspace order; "-" adds a small gap between workspaces
 DOCK=(
     "/Applications/Ghostty.app"
     "/Applications/OpenCode.app"
     "/Applications/Grok Bot.app"
-    "-"
     "/Applications/Brave Browser.app"
-    "-"
     "/Applications/Obsidian.app"
     "/Applications/Logos.app"
-    "-"
     "/System/Applications/Messages.app"
     "/Applications/Discord.app"
-    "-"
     "/System/Applications/Music.app"
 )
 
 LOGIN_ITEMS_ADD=("/Applications/Raycast.app" "/Applications/Spaceman.app")
 LOGIN_ITEMS_REMOVE=("Steam" "AeroSpace")
-
-# Routes each app's new windows to its workspace and moves the windows already open there
-workspaces() {
-    local row ws launch apps app
-    for row in "${WORKSPACES[@]}"; do
-        IFS='|' read -r ws _ launch apps <<< "$row"
-        for app in $apps; do
-            "$SPACEMAN" rules remove --app "$app" >/dev/null 2>&1 || true
-            "$SPACEMAN" rules add --app "$app" --workspace "$ws" >/dev/null
-            "$SPACEMAN" ctl move-app "$app" "$ws" >/dev/null
-        done
-        if [[ -n $launch ]]; then
-            "$SPACEMAN" workspaces launch "$ws" "$launch" >/dev/null
-        else
-            "$SPACEMAN" workspaces launch "$ws" --clear >/dev/null
-        fi
-    done
-}
 
 dock() {
     defaults write com.apple.dock autohide -bool true
@@ -65,9 +31,7 @@ dock() {
     defaults write com.apple.dock persistent-apps -array
     local app
     for app in "${DOCK[@]}"; do
-        if [[ $app == - ]]; then
-            defaults write com.apple.dock persistent-apps -array-add '<dict><key>tile-type</key><string>small-spacer-tile</string></dict>'
-        elif [[ ! -e $app ]]; then
+        if [[ ! -e $app ]]; then
             echo "Not installed, left out of the Dock: $app" >&2
         else
             defaults write com.apple.dock persistent-apps -array-add \
@@ -130,7 +94,6 @@ login_items() {
     done
 }
 
-workspaces
 dock
 finder
 screenshots
@@ -141,8 +104,3 @@ login_items
 killall Dock Finder SystemUIServer ControlCenter 2>/dev/null || true
 /System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u
 open -ga Raycast
-
-for row in "${WORKSPACES[@]}"; do
-    IFS='|' read -r ws name _ <<< "$row"
-    echo "Option-$ws: $name"
-done
