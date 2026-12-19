@@ -1,0 +1,148 @@
+#!/bin/bash
+# Applies this Mac's desktop setup: Spaceman workspaces, Dock, Finder, menu bar,
+# screenshots, Raycast and login items. Safe to rerun; everything it sets is listed here.
+set -euo pipefail
+
+SPACEMAN=/Applications/Spaceman.app/Contents/MacOS/spaceman
+
+# Spaceman workspace | name | app opened when you switch to it and it has no windows | apps routed there
+WORKSPACES=(
+    "1|Agents||com.mitchellh.ghostty ai.opencode.desktop dev.herdr.app com.anysphere.sand com.copilot.production com.apple.dt.Xcode"
+    "2|Web|com.brave.Browser|com.brave.Browser com.apple.Safari"
+    "3|Notes|md.obsidian|md.obsidian com.logos.desktop.logos org.zotero.zotero net.ankiweb.launcher com.electron.legentibus com.hindsightlabs.paprika.mac.v3"
+    "4|Chat|com.apple.MobileSMS|com.apple.MobileSMS com.hnc.Discord us.zoom.xos"
+    "5|Media||com.apple.Music com.valvesoftware.steam com.apple.garageband10 com.line6.hxedit"
+)
+
+# Dock apps in workspace order; "-" adds a small gap between workspaces
+DOCK=(
+    "/Applications/Ghostty.app"
+    "/Applications/OpenCode.app"
+    "/Applications/Grok Bot.app"
+    "-"
+    "/Applications/Brave Browser.app"
+    "-"
+    "/Applications/Obsidian.app"
+    "/Applications/Logos.app"
+    "-"
+    "/System/Applications/Messages.app"
+    "/Applications/Discord.app"
+    "-"
+    "/System/Applications/Music.app"
+)
+
+LOGIN_ITEMS_ADD=("/Applications/Raycast.app" "/Applications/Spaceman.app")
+LOGIN_ITEMS_REMOVE=("Steam" "AeroSpace")
+
+# Routes each app's new windows to its workspace and moves the windows already open there
+workspaces() {
+    local row ws launch apps app
+    for row in "${WORKSPACES[@]}"; do
+        IFS='|' read -r ws _ launch apps <<< "$row"
+        for app in $apps; do
+            "$SPACEMAN" rules remove --app "$app" >/dev/null 2>&1 || true
+            "$SPACEMAN" rules add --app "$app" --workspace "$ws" >/dev/null
+            "$SPACEMAN" ctl move-app "$app" "$ws" >/dev/null
+        done
+        if [[ -n $launch ]]; then
+            "$SPACEMAN" workspaces launch "$ws" "$launch" >/dev/null
+        else
+            "$SPACEMAN" workspaces launch "$ws" --clear >/dev/null
+        fi
+    done
+}
+
+dock() {
+    defaults write com.apple.dock autohide -bool true
+    defaults write com.apple.dock autohide-delay -float 0
+    defaults write com.apple.dock autohide-time-modifier -float 0.3
+    defaults write com.apple.dock tilesize -int 44
+    defaults write com.apple.dock show-recents -bool false
+    defaults write com.apple.dock minimize-to-application -bool true
+    defaults write com.apple.dock wvous-br-corner -int 1
+    defaults write com.apple.dock wvous-br-modifier -int 0
+
+    defaults write com.apple.dock persistent-apps -array
+    local app
+    for app in "${DOCK[@]}"; do
+        if [[ $app == - ]]; then
+            defaults write com.apple.dock persistent-apps -array-add '<dict><key>tile-type</key><string>small-spacer-tile</string></dict>'
+        elif [[ ! -e $app ]]; then
+            echo "Not installed, left out of the Dock: $app" >&2
+        else
+            defaults write com.apple.dock persistent-apps -array-add \
+                "<dict><key>tile-data</key><dict><key>file-data</key><dict><key>_CFURLString</key><string>$app</string><key>_CFURLStringType</key><integer>0</integer></dict></dict></dict>"
+        fi
+    done
+}
+
+finder() {
+    defaults write NSGlobalDomain AppleShowAllExtensions -bool true
+    defaults write com.apple.finder ShowPathbar -bool true
+    defaults write com.apple.finder ShowStatusBar -bool true
+    defaults write com.apple.finder FXPreferredViewStyle -string Nlsv
+    defaults write com.apple.finder NewWindowTarget -string PfHm
+    defaults write com.apple.finder NewWindowTargetPath -string "file://$HOME/"
+    defaults write com.apple.finder FXDefaultSearchScope -string SCcf
+    defaults write com.apple.finder _FXSortFoldersFirst -bool true
+    defaults write com.apple.finder FXEnableExtensionChangeWarning -bool false
+    # No .DS_Store files on the NAS or on handheld SD cards
+    defaults write com.apple.desktopservices DSDontWriteNetworkStores -bool true
+    defaults write com.apple.desktopservices DSDontWriteUSBStores -bool true
+    # Clicking the wallpaper shouldn't sweep every window away
+    defaults write com.apple.WindowManager EnableStandardClickToShowDesktop -bool false
+}
+
+# Screenshots land in one folder immediately (no floating thumbnail delay)
+screenshots() {
+    mkdir -p "$HOME/Pictures/Screenshots"
+    defaults write com.apple.screencapture location -string "$HOME/Pictures/Screenshots"
+    defaults write com.apple.screencapture show-thumbnail -bool false
+}
+
+# Raycast replaces Spotlight on Command-Space, so Spotlight's icon goes too
+menu_bar() {
+    defaults -currentHost write com.apple.Spotlight MenuItemHidden -int 1
+    defaults write com.apple.Spotlight "NSStatusItem Visible Item-0" -bool false
+    defaults -currentHost write com.apple.controlcenter NowPlaying -int 8
+    defaults write com.apple.controlcenter "NSStatusItem Visible NowPlaying" -bool false
+}
+
+# Raycast rewrites its prefs on quit, so quit it before setting its hotkey
+raycast() {
+    defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 64 \
+        "<dict><key>enabled</key><false/><key>value</key><dict><key>parameters</key><array><integer>32</integer><integer>49</integer><integer>1048576</integer></array><key>type</key><string>standard</string></dict></dict>"
+    if pgrep -xq Raycast; then
+        osascript -e 'quit app "Raycast"'
+        while pgrep -xq Raycast; do sleep 0.2; done
+    fi
+    defaults write com.raycast.macos raycastGlobalHotkey -string "Command-49"
+}
+
+login_items() {
+    local name path
+    for name in "${LOGIN_ITEMS_REMOVE[@]}"; do
+        osascript -e "tell application \"System Events\" to if exists login item \"$name\" then delete login item \"$name\"" >/dev/null
+    done
+    for path in "${LOGIN_ITEMS_ADD[@]}"; do
+        name=$(basename "$path" .app)
+        osascript -e "tell application \"System Events\" to if not (exists login item \"$name\") then make login item at end with properties {path:\"$path\", hidden:true}" >/dev/null
+    done
+}
+
+workspaces
+dock
+finder
+screenshots
+menu_bar
+raycast
+login_items
+
+killall Dock Finder SystemUIServer ControlCenter 2>/dev/null || true
+/System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u
+open -ga Raycast
+
+for row in "${WORKSPACES[@]}"; do
+    IFS='|' read -r ws name _ <<< "$row"
+    echo "Option-$ws: $name"
+done
