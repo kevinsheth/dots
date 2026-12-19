@@ -116,7 +116,7 @@ Keep changes minimal. Armada is prototype software; check `https://armadaos.dev/
 - SoC-specific scripts must always come from `rocknix_abl/SM8750`. Flashing another SoC's ABL can brick the device.
 - Select Linux or Android in ABL as needed.
 - Current Armada boot source is internal, verified 2026-10-01. The original SD remains a bootable fallback; use ABL to select SDCard when needed.
-- Original ABL backups are on the Mac at `/Users/kevin/Documents/Odin3-ABL-backup-2026-09-21/`.
+- Original ABL backups are on the Mac at `/Users/kevin/Backups/Odin3-ABL-backup-2026-09-21/`.
 - Verified original ABL SHA-256 for both slots: `1e732436098279c82637460b1680e05e80072b2d93a56003935e928d4f9068fd`.
 
 Do not install Armada to internal storage without explicit confirmation. A fresh install alongside Android factory-resets Android while resizing storage. Test Armada from microSD first and preserve the ABL backups.
