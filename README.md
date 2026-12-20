@@ -9,7 +9,7 @@ This repo is public. Keep secrets, tokens, and work-internal details out of it. 
 Each top-level directory is a Stow package. Each Mac stows `shared/` plus its own package.
 
 - `shared/` has the Neovim, Starship, and IdeaVim config that every machine uses as is.
-- `work/` has the work Mac's zsh, git, and Ghostty config and its `Brewfile`.
+- `work/` has the work Mac's zsh and git config and its `Brewfile`.
 - `personal-mac/` has the personal Mac's zsh, git, fish, Ghostty, and OpenCode config, `mac-defaults`, and its `Brewfile`.
 - `check` tells you whether a machine matches the repo.
 

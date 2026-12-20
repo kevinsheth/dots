@@ -19,8 +19,6 @@ brew "golangci-lint"
 brew "grpcurl"
 # Kubernetes package manager
 brew "helm"
-# Kubernetes CLI To Manage Your Clusters In Style!
-brew "k9s"
 # Tool that can switch between kubectl contexts easily and create aliases
 brew "kubectx"
 # Kubernetes command-line interface
@@ -29,10 +27,6 @@ brew "kubernetes-cli"
 brew "mas"
 # Open source relational database management system
 brew "mysql-client"
-# Incremental parsing library
-brew "tree-sitter"
-# Ambitious Vim-fork focused on extensibility and agility
-brew "neovim"
 # Open-source, cross-platform JavaScript runtime environment
 brew "node"
 # Development kit for the Java programming language
@@ -67,8 +61,6 @@ brew "ssdeep"
 brew "starship"
 # Organize software neatly under a single directory tree (e.g. /usr/local)
 brew "stow"
-# Parser generator tool
-brew "tree-sitter-cli"
 # Distributed SQL query engine for big data
 brew "trino"
 # Extremely fast Python package installer and resolver, written in Rust
@@ -79,12 +71,8 @@ brew "hashicorp/tap/terraform", trusted: true
 cask "1password-cli"
 # Microsoft Azure CLI 2.0
 cask "azure-cli"
-# Control USB Cameras from an app
-cask "cameracontroller"
 # Brings the power of Copilot coding agent directly to your terminal
 cask "copilot-cli"
-# Terminal emulator that uses platform-native UI and GPU acceleration
-cask "ghostty"
 # Knowledge base that works on top of a local folder of plain text Markdown files
 cask "obsidian"
 # Replacement for Docker Desktop
@@ -95,4 +83,3 @@ uv "basedpyright"
 uv "prek"
 uv "pylint"
 uv "ruff"
-uv "vulture"
