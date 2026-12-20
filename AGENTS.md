@@ -1,45 +1,15 @@
 # AGENTS.md
 
-Documentation for AI assistants working with this dot-vault.
+GNU Stow dotfiles. Every top-level directory is a Stow package that mirrors `~`. Each machine stows `shared/` plus its own package: `work/`, `personal-mac/`, or `personal-omarchy/`. Files in `~` are links into this repo, so editing `~/.zshrc` on the work Mac edits `work/.zshrc`.
 
-## Overview
+- This repo is public. Never commit secrets, tokens, internal hostnames, work-internal agent config, or personal data such as document paths, hosts, and addresses. Machine-only shell settings go in `~/.zshrc.local`.
+- A file goes in `shared/` only when every machine uses the same contents. Otherwise it goes in each machine's package.
+- Stow with `--ignore='^Brewfile$'` so the Brewfiles in `work/` and `personal-mac/` stay out of `~`.
+- Regenerate `work/Brewfile` with `brew bundle dump --force --no-mas --file work/Brewfile` instead of editing it by hand.
+- Run `./check work`, `./check personal-mac`, or `./check personal-omarchy` after you change packages or Stow files. It exits 1 when the machine and the repo differ.
+- Each Neovim plugin spec lives in its own file under `shared/.config/nvim/lua/plugins/`.
 
-Personal dotfiles managed with [GNU Stow](https://www.gnu.org/software/stow/). Configuration is split into shared and machine-specific packages.
-
-## Structure
-
-```
-~/dots/
-├── README.md                  - Stow setup documentation
-├── shared/                    - Configuration used on every machine
-│   ├── .ideavimrc
-│   └── .config/
-│       └── nvim/
-│           ├── init.lua           - lazy.nvim bootstrap + imports
-│           ├── .stylua.toml       - Lua formatter config
-│           ├── lua/
-│           │   ├── core/          - Core configuration
-│           │   │   ├── options.lua    - Vim options/settings
-│           │   │   ├── keymaps.lua    - Keybindings
-│           │   │   └── autocmds.lua   - Autocommands
-│           │   └── plugins/       - Plugin specifications
-│           │       ├── opencode.lua   - OpenCode AI assistant
-│           │       ├── editor.lua     - Editor plugins
-│           │       ├── lsp.lua        - LSP configuration
-│           │       ├── ui.lua         - UI/theme plugins
-│           │       └── ...
-│           └── after/
-│               └── ftplugin/      - Filetype-specific settings
-├── work/                      - Work macOS Homebrew manifest
-├── personal-mac/              - Personal macOS configuration
-│   ├── Brewfile               - Everything installed with Homebrew/mas
-│   ├── .zshrc, .zprofile, .gitconfig
-│   ├── bin/mac-defaults       - Applies the desktop setup (see below)
-│   └── .config/               - atuin, gh, opencode theme, wallpapers
-└── personal-omarchy/          - Personal Omarchy configuration
-```
-
-## Personal Mac Desktop
+## Personal Mac desktop
 
 `personal-mac/bin/mac-defaults` (stowed to `~/bin`) is the single source of truth for
 the desktop: the wallpaper, Dock, Finder, menu bar, screenshots, Raycast on
@@ -50,60 +20,3 @@ run repeatedly.
   a window). There is one native macOS Space; don't add more.
 - Spaceman keeps its settings in `~/Library/Application Support/Spaceman` and rewrites
   `config.toml` atomically, so it isn't stowed.
-- This repo is public. Keep personal data (paths to documents, hosts, addresses)
-  out of it.
-
-## Neovim Configuration
-
-### Plugin Management
-- Uses [lazy.nvim](https://github.com/folke/lazy.nvim) for plugin management
-- Plugins are defined in `shared/.config/nvim/lua/plugins/*.lua`
-- Each file returns a lazy.nvim spec table (array of plugins)
-
-### Adding a Plugin
-
-1. Create `shared/.config/nvim/lua/plugins/<name>.lua` with the plugin spec:
-   ```lua
-   return {
-     "author/repo-name",
-     -- Optional: configuration
-     opts = {},
-     config = function() ... end,
-   }
-   ```
-
-2. Keybindings go in `shared/.config/nvim/lua/core/keymaps.lua`
-
-3. Run `:Lazy sync` to install
-
-### Core Configuration
-- `shared/.config/nvim/lua/core/options.lua` - Vim options (`vim.o.*`)
-- `shared/.config/nvim/lua/core/keymaps.lua` - Global keybindings
-- `shared/.config/nvim/lua/core/autocmds.lua` - Autocommands
-
-### Key Conventions
-- Mini.nvim for AI, surround, statusline
-- TokyoNight theme
-- snacks.nvim for input/picker/terminal
-- which-key.nvim for keybinding hints
-
-## Commands
-
-### Sync changes to git
-```bash
-cd ~/dots
-git add -A && git commit -m "message" && git push
-```
-
-### Stow a work machine
-```bash
-cd ~/dots
-stow -t ~ shared
-```
-
-### Stow a personal macOS machine
-```bash
-cd ~/dots
-stow -t ~ --ignore='^Brewfile$' shared personal-mac
-mac-defaults
-```
