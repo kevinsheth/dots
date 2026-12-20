@@ -6,12 +6,11 @@ This repo is public. Keep secrets, tokens, and work-internal details out of it. 
 
 ## Layout
 
-Each top-level directory is a Stow package. Every machine stows `shared/` plus its own package.
+Each top-level directory is a Stow package. Each Mac stows `shared/` plus its own package.
 
 - `shared/` has the Neovim, Starship, and IdeaVim config that every machine uses as is.
 - `work/` has the work Mac's zsh, git, and Ghostty config and its `Brewfile`.
 - `personal-mac/` has the personal Mac's zsh, git, fish, Ghostty, and OpenCode config, `mac-defaults`, and its `Brewfile`.
-- `personal-omarchy/` has Hyprland config for Omarchy.
 - `check` tells you whether a machine matches the repo.
 
 ## Set up a machine
@@ -29,9 +28,6 @@ stow --target ~ --ignore='^Brewfile$' shared work
 brew bundle --file personal-mac/Brewfile
 stow --target ~ --ignore='^Brewfile$' shared personal-mac
 mac-defaults
-
-# Omarchy
-stow --target ~ shared personal-omarchy
 ```
 
 `mac-defaults` applies the personal Mac's desktop setup, including the wallpaper, Dock, Finder, menu bar, Raycast, and login items. Spaceman, the window manager, isn't on Homebrew. Install it from its own download.

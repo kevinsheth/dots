@@ -1,26 +1,23 @@
 #!/bin/sh
 # Check that this machine matches the repo: every Brewfile entry installed,
 # nothing installed that the Brewfile omits, and every Stow link in place.
-# Usage: ./check work | personal-mac | personal-omarchy
+# Usage: ./check work | personal-mac
 set -eu
 cd "$(dirname "$0")"
 
 case "${1:-}" in
 work) brewfile=work/Brewfile; set -- shared work ;;
 personal-mac) brewfile=personal-mac/Brewfile; set -- shared personal-mac ;;
-personal-omarchy) brewfile=; set -- shared personal-omarchy ;;
-*) echo "usage: ./check work | personal-mac | personal-omarchy" >&2; exit 2 ;;
+*) echo "usage: ./check work | personal-mac" >&2; exit 2 ;;
 esac
 
 fail=0
-if [ -n "$brewfile" ]; then
-	brew bundle check --file "$brewfile" --no-upgrade || fail=1
-	# Exits 0 even when it would uninstall something, so read the report.
-	extra=$(brew bundle cleanup --file "$brewfile" </dev/null 2>&1 | sed -En '/^Would (uninstall|untap)/,/^Would remove/p' | grep -vE '^Would (remove|.brew cleanup)' || true)
-	if [ -n "$extra" ]; then
-		printf '%s\nInstalled but missing from %s.\n' "$extra" "$brewfile" >&2
-		fail=1
-	fi
+brew bundle check --file "$brewfile" --no-upgrade || fail=1
+# Exits 0 even when it would uninstall something, so read the report.
+extra=$(brew bundle cleanup --file "$brewfile" </dev/null 2>&1 | sed -En '/^Would (uninstall|untap)/,/^Would remove/p' | grep -vE '^Would (remove|.brew cleanup)' || true)
+if [ -n "$extra" ]; then
+	printf '%s\nInstalled but missing from %s.\n' "$extra" "$brewfile" >&2
+	fail=1
 fi
 
 if ! plan=$(stow --no --verbose=1 --target "$HOME" --ignore='^Brewfile$' "$@" 2>&1); then
