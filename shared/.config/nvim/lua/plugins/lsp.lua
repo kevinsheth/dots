@@ -187,12 +187,6 @@ return {
 
       if vim.fn.executable('kotlin-lsp') == 1 then
         vim.lsp.enable 'kotlin_lsp'
-      else
-        vim.notify(
-          "JetBrains kotlin-lsp not found (not on PATH). Install: brew tap JetBrains/utils && brew install kotlin-lsp",
-          vim.log.levels.WARN,
-          { title = 'LSP' }
-        )
       end
     end,
   },
